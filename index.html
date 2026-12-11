@@ -22,23 +22,23 @@ h1{margin:0 0 2px;font:900 clamp(26px,5vw,40px)/1 var(--imp);letter-spacing:.02e
 .boardwrap{width:min(calc(100vw - 32px),580px)}
 .player{display:flex;justify-content:space-between;align-items:center;padding:6px 4px;font-weight:700;min-height:36px;letter-spacing:.04em;text-transform:uppercase;font-size:13px}
 .player small{font-weight:400;color:var(--muted);font-size:16px;letter-spacing:1px}
-#board{container-type:inline-size;position:relative;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));aspect-ratio:1;border-radius:10px;border:1px solid rgba(160,135,255,.55);user-select:none;-webkit-user-select:none;box-shadow:0 0 0 3px rgba(20,14,50,.9),0 0 38px rgba(124,92,255,.45),0 24px 60px rgba(0,0,0,.6)}
+#board{container-type:inline-size;position:relative;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));aspect-ratio:1;border-radius:10px;border:1px solid var(--bd,rgba(160,135,255,.55));user-select:none;-webkit-user-select:none;box-shadow:0 0 0 3px var(--fr,rgba(20,14,50,.9)),0 0 38px var(--gl,rgba(124,92,255,.45)),0 24px 60px rgba(0,0,0,.6)}
 .sq{min-width:0;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:min(8.6vw,50px);font-size:9.6cqw;line-height:1}
-.sq.l{background:linear-gradient(135deg,#322b63,var(--sq-l))}
-.sq.d{background:linear-gradient(135deg,#1c1642,var(--sq-d))}
+.sq.l{background:linear-gradient(135deg,color-mix(in srgb,var(--tl,#2c2656) 88%,#fff),var(--tl,#2c2656))}
+.sq.d{background:linear-gradient(135deg,color-mix(in srgb,var(--td,#171236) 90%,#000),var(--td,#171236))}
 .sq:first-child{border-top-left-radius:9px}.sq:nth-child(8){border-top-right-radius:9px}.sq:nth-child(57){border-bottom-left-radius:9px}.sq:last-child{border-bottom-right-radius:9px}
-.sq:hover{box-shadow:inset 0 0 0 2px rgba(53,242,255,.5)}
+.sq:hover{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--hl,#35f2ff) 55%,transparent)}
 .sq.last::after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(53,242,255,.22),rgba(255,61,139,.2));box-shadow:inset 0 0 0 2px rgba(255,209,102,.55);pointer-events:none}
 .sq.sel{box-shadow:inset 0 0 0 3px var(--gold),inset 0 0 24px rgba(255,209,102,.45)}
 .sq.chk::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,rgba(255,50,70,.9),rgba(255,50,70,.15) 70%,transparent);animation:chk .8s ease-in-out infinite alternate;pointer-events:none}
 @keyframes chk{from{opacity:.45}to{opacity:1}}
-.dot{position:absolute;width:26%;height:26%;border-radius:50%;background:var(--cy);box-shadow:0 0 14px var(--cy);opacity:.85;z-index:2;pointer-events:none;animation:pop .25s ease-out}
-.ring{position:absolute;inset:6%;border-radius:50%;border:3px solid var(--cy);box-shadow:0 0 14px var(--cy),inset 0 0 12px rgba(53,242,255,.4);z-index:2;pointer-events:none;animation:pop .25s ease-out}
+.dot{position:absolute;width:26%;height:26%;border-radius:50%;background:var(--hl,var(--cy));box-shadow:0 0 14px var(--hl,var(--cy));opacity:.85;z-index:2;pointer-events:none;animation:pop .25s ease-out}
+.ring{position:absolute;inset:6%;border-radius:50%;border:3px solid var(--hl,var(--cy));box-shadow:0 0 14px var(--hl,var(--cy)),inset 0 0 12px color-mix(in srgb,var(--hl,#35f2ff) 40%,transparent);z-index:2;pointer-events:none;animation:pop .25s ease-out}
 @keyframes pop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:.9}}
 .pc{position:relative;z-index:1;pointer-events:none;font-family:"Segoe UI Symbol","Noto Sans Symbols 2","Apple Symbols",system-ui,sans-serif;transition:transform .15s,filter .15s;animation:float 3.6s ease-in-out infinite;animation-delay:var(--d,0s)}
 @keyframes float{0%,100%{translate:0 0}50%{translate:0 -3%}}
-.pc.w{color:#fff;-webkit-text-stroke:.6px #35f2ff;text-shadow:0 0 6px rgba(53,242,255,.9),0 0 18px rgba(53,242,255,.5),0 3px 0 rgba(90,70,170,.8)}
-.pc.b{color:#1a1236;-webkit-text-stroke:1px #ff5ca8;text-shadow:0 0 6px rgba(255,61,139,.95),0 0 18px rgba(255,61,139,.5),0 3px 0 rgba(0,0,0,.6)}
+.pc.w{color:var(--pw,#fff);-webkit-text-stroke:var(--pwst,.6px) var(--pws,#35f2ff);text-shadow:var(--pwsh,0 0 6px rgba(53,242,255,.9),0 0 18px rgba(53,242,255,.5),0 3px 0 rgba(90,70,170,.8))}
+.pc.b{color:var(--pb,#1a1236);-webkit-text-stroke:var(--pbst,1px) var(--pbs,#ff5ca8);text-shadow:var(--pbsh,0 0 6px rgba(255,61,139,.95),0 0 18px rgba(255,61,139,.5),0 3px 0 rgba(0,0,0,.6))}
 .sq.sel .pc{transform:translateY(-9%) scale(1.18);filter:drop-shadow(0 8px 6px rgba(0,0,0,.6))}
 .sq:hover .pc{transform:translateY(-3%) scale(1.06)}
 .co{position:absolute;font-size:10px;font-weight:700;opacity:.55;z-index:1;pointer-events:none;color:#b9aef0}
@@ -130,6 +130,7 @@ input[type=checkbox]{accent-color:#a35cff;width:16px;height:16px}
   <div class="card">
    <div class="opts"><label class="tg"><input type="checkbox" id="fxSound" checked> Sound</label><label class="tg"><input type="checkbox" id="fxCut" checked> Cutscenes</label><label class="tg"><input type="checkbox" id="fxVoice" checked> Voice line</label></div>
    <div class="opts" style="margin-top:10px"><label for="music">Music</label><select id="music"><option value="phonk" selected>Phonk (original)</option><option value="tekk">Hardtekk (original)</option><option value="classic">Classical themes (public domain)</option><option value="off">Off (sound effects only)</option><option value="off">Off (sound effects only)</option><option value="mix">Random mix</option></select></div>
+   <div class="opts" style="margin-top:10px"><label for="theme">Board theme</label><select id="theme"></select></div>
    <div class="opts" style="margin-top:10px"><label for="cutFreq">Cutscene on</label><select id="cutFreq"><option value="good" selected>Good captures</option><option value="big">Big moves only</option><option value="all">Every capture</option></select></div>
    <div class="opts" style="margin-top:10px"><select id="prevSel"><option value="bishop">Bishop: sniper</option><option value="knight">Knight: cavalry</option><option value="rook">Rook: demolition</option><option value="queen">Queen: execution</option><option value="pawn">Pawn: underdog</option><option value="king">King: royal decree</option><option value="sac">Rook sacrifice</option><option value="promo">Promotion</option><option value="mate">Checkmate</option></select><button id="prev">Preview</button></div>
    <div class="opts" style="margin-top:10px"><label class="tg">Your own song <input type="file" id="song" accept="audio/*" style="max-width:150px"></label><label class="tg">YouTube link <input id="csUrl" placeholder="for cutscenes" style="width:130px;background:#150f33;color:inherit;border:1px solid var(--line);border-radius:6px;padding:3px"></label><button id="csGo">Use</button><label class="tg">drop at <input id="dropAt" type="number" min="0" step="0.5" value="0" style="width:60px;background:#150f33;color:inherit;border:1px solid var(--line);border-radius:6px;padding:3px"> s</label><button id="songClear">Clear</button></div>
@@ -841,6 +842,55 @@ function mpJoin(){
 $('mpCreate').onclick=()=>{auInit();mpCreate(0)};
 $('mpJoin').onclick=()=>{auInit();mpJoin()};
 $('mpLeave').onclick=()=>{const was=MP.on;mpReset();mpUi(false);$('mpCode').value='';mpNote('You left the room.');if(was)newGame()};
+
+/* ---- board themes ---- */
+const TH=(()=>{
+ const neon=(c)=>'0 0 6px '+c+',0 0 16px color-mix(in srgb,'+c+' 55%,transparent),0 3px 0 rgba(0,0,0,.55)';
+ const flat='0 2px 2px rgba(0,0,0,.45)';
+ // [name, light, dark, highlight, border glow, white fill, white outline, black fill, black outline, neon?]
+ const L=(n,l,d,hl,gl)=>[n,l,d,hl,gl||d,'#ffffff','#1d1d1d','#1b1b1b','#f2f2f2',0];
+ return [
+  ['Neon Night','#2c2656','#171236','#35f2ff','#7c5cff','#ffffff','#35f2ff','#1a1236','#ff5ca8',1],
+  L('Classic Wood','#f0d9b5','#b58863','#2f9e6b'),
+  L('Tournament Green','#eeeed2','#769656','#f2c94c'),
+  L('Ocean','#dee3e6','#8ca2ad','#1f7ae0'),
+  L('Midnight Blue','#5a6ba3','#232f61','#7fe3ff','#4a63d8'),
+  L('Crimson','#ecd0d0','#a03a3a','#ffd166'),
+  L('Royal Purple','#dccbf2','#7a55b5','#ffd166','#9b6bff'),
+  L('Sunset','#ffe0b8','#e8774d','#7a2ea8'),
+  L('Ice','#f0f9ff','#8fc3e6','#0b6bcb'),
+  L('Mint','#e6f7ef','#6bbf9a','#e0457b'),
+  L('Cherry Blossom','#fde9f0','#e69ab5','#7a2a52'),
+  L('Desert Sand','#f4e6c3','#c49a5a','#2a6f97'),
+  L('Slate','#d3d8de','#5f6b7a','#ffb703'),
+  ['Gold and Black','#e9c96b','#1b1b1b','#ffe27a','#c9a227','#ffffff','#1a1a1a','#101010','#f5d77a',0],
+  L('Emerald','#c2efd7','#127a52','#ffd166','#12a06c'),
+  ['Lava','#ffb48a','#6e1a0c','#ffe14a','#ff5a1f','#fff4e6','#3a0d05','#1a0603','#ffb48a',0],
+  ['Cyber Lime','#1c2b12','#0a1405','#b6ff3b','#8be000','#f4ffe0','#b6ff3b','#0a1405','#6bd600',1],
+  ['Retro Terminal','#0f2a14','#061509','#39ff6a','#1fbf4a','#d8ffe2','#39ff6a','#04130a','#39ff6a',1],
+  L('Candy','#ffd9ec','#b9e6ff','#ff4fa0','#ff8fc7'),
+  L('Marble','#eceff1','#9aa5ad','#1f7ae0'),
+  L('Coffee','#ead8c3','#8b5e3c','#2a9d8f'),
+  ['Aurora','#365d84','#1b3050','#7dffb2','#3ad7a0','#f2fffa','#7dffb2','#0d1a2b','#7dd7ff',1],
+  ['Blood Moon','#3d1015','#1a0507','#ff3b4d','#c4162a','#ffe9e9','#ff3b4d','#14070a','#ff7a86',1],
+  ['Sakura Night','#4d2d52','#281531','#ff9ad5','#c85fa5','#fff0fa','#ff9ad5','#1d0f26','#ffb3e0',1],
+  ['Newspaper','#e8e8e8','#8f8f8f','#111111','#555555','#ffffff','#111111','#111111','#ffffff',0],
+  ['Vaporwave','#f4c8ff','#5b8cff','#ff71ce','#b967ff','#ffffff','#7a2ea8','#2a1450','#01cdfe',1]
+ ].map(a=>({n:a[0],l:a[1],d:a[2],hl:a[3],gl:a[4],pw:a[5],pws:a[6],pb:a[7],pbs:a[8],neon:a[9],sh:{n:neon,f:flat}}));
+})();
+function applyTheme(i){
+ const t=TH[i]||TH[0],b=$('board').style;
+ const nsh=c=>'0 0 6px '+c+',0 0 16px color-mix(in srgb,'+c+' 55%,transparent),0 3px 0 rgba(0,0,0,.55)',flat='0 2px 2px rgba(0,0,0,.45)';
+ b.setProperty('--tl',t.l);b.setProperty('--td',t.d);b.setProperty('--hl',t.hl);
+ b.setProperty('--pw',t.pw);b.setProperty('--pws',t.pws);b.setProperty('--pb',t.pb);b.setProperty('--pbs',t.pbs);
+ b.setProperty('--pwst',t.neon?'.6px':'.9px');b.setProperty('--pbst',t.neon?'1px':'1px');
+ b.setProperty('--pwsh',t.neon?nsh(t.pws):flat);b.setProperty('--pbsh',t.neon?nsh(t.pbs):flat);
+ b.setProperty('--bd','color-mix(in srgb,'+t.gl+' 65%,#fff)');b.setProperty('--gl','color-mix(in srgb,'+t.gl+' 55%,transparent)');b.setProperty('--fr','color-mix(in srgb,'+t.d+' 60%,#000)');
+ try{localStorage.setItem('cvcTheme',String(i))}catch(e){}
+}
+(function(){const sel=$('theme');TH.forEach((t,i)=>{const o=document.createElement('option');o.value=i;o.textContent=t.n;sel.append(o)});
+ let v=0;try{v=+localStorage.getItem('cvcTheme')||0}catch(e){}if(!(v>=0&&v<TH.length))v=0;sel.value=v;applyTheme(v);
+ sel.onchange=()=>applyTheme(+sel.value)})();
 window.__wf={auBuild,score,AU,FX};
 (async function boot(){
  try{const C=(typeof claude!=='undefined'&&claude)||window.claude;if(C&&C.use)sample=await C.use('sample')}catch(e){sample=null}
