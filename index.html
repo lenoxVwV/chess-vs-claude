@@ -113,6 +113,9 @@ input[type=checkbox]{accent-color:#a35cff;width:16px;height:16px}
   </div>
  </div>
  <div class="panel">
+  <div class="card" id="mpCard"><div class="opts"><b>Play a friend</b></div>
+   <div class="opts" style="margin-top:8px"><button id="mpCreate">Create room</button><input id="mpCode" placeholder="friend code" maxlength="5" autocapitalize="characters" style="width:90px;text-transform:uppercase;background:#150f33;color:inherit;border:1px solid var(--line);border-radius:6px;padding:6px"><button id="mpJoin">Join</button><button id="mpLeave" style="display:none">Leave</button></div>
+   <p class="note" id="mpNote" style="margin-top:8px">Create a room and send the code to your friend, or type their code and tap Join.</p></div>
   <div class="card say" aria-live="polite"><b id="sayname">Claude</b><div id="say">Pick a side and make the first move.</div></div>
   <div class="card"><div class="status" id="status">Your move.</div></div>
   <div class="card">
@@ -148,6 +151,7 @@ input[type=checkbox]{accent-color:#a35cff;width:16px;height:16px}
  <div class="bar t"></div><div class="bar b"></div><div class="flash" id="flash"></div>
  <div id="songlbl"></div><div class="skip">tap to skip</div>
 </div>
+<script src="lib/peerjs.min.js"></script>
 <script>
 const Chess=(function(){
 const FILES='abcdefgh',START='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
@@ -602,7 +606,8 @@ function newGame(){
  for(const k in reps)delete reps[k];reps[Chess.key(s)]=1;
  flip=human==='b';$('say').textContent='Good luck. Make your move.';$('engnote').textContent='';
  render();
- if(s.t!==human)claudeMove();
+
+ if(s.t!==human&&!MP.on)claudeMove();
 }
 function render(){
  const b=$('board');b.replaceChildren();
@@ -623,16 +628,16 @@ function render(){
   let o='';for(const k of['Q','R','B','N','P']){const miss=start[k]-(have[k]||0);for(let j=0;j<Math.max(0,miss);j++)o+=GL[k]}return o};
  const ai=human==='w'?'b':'w';
  const top=flip?human:ai,bot=flip?ai:human;
- $('topn').textContent=top===human?'You':'Claude';$('botn').textContent=bot===human?'You':'Claude';
+ const OPP=MP.on?'Friend':'Claude';$('topn').textContent=top===human?'You':OPP;$('botn').textContent=bot===human?'You':OPP;
  $('topc').textContent=cm(bot);$('botc').textContent=cm(top);
  const mv=$('moves');mv.replaceChildren();
  hist.forEach((h,k)=>{if(k%2===0){const n=document.createElement('span');n.className='n';n.textContent=(k/2+1)+'.';mv.append(n)}const x=document.createElement('span');x.textContent=h.san;if(k===hist.length-1)x.className='cur';mv.append(x)});
  if(hist.length%2===1)mv.append(document.createElement('span'));
  mv.scrollTop=1e6;$('empty').style.display=hist.length?'none':'block';
- {const n=s.t===human?2:1;$('undo').disabled=busy||inScene||hist.length-n<(human==='b'?1:0)}
+ {const n=s.t===human?2:1;$('undo').disabled=MP.on||busy||inScene||hist.length-n<(human==='b'?1:0)}
  let st;
- if(over){st=over.result==='mate'?(over.winner===human?'Checkmate. You win!':'Checkmate. Claude wins.'):({stalemate:'Draw by stalemate.',insufficient:'Draw: not enough material.',fifty:'Draw by the 50-move rule.',repetition:'Draw by repetition.'}[over.result])}
- else if(busy)st='Claude is thinking...';else st=(Chess.inCheck(s)?'Check! ':'')+'Your move.';
+ if(over){st=over.result==='mate'?(over.winner===human?'Checkmate. You win!':'Checkmate. '+(MP.on?'Your friend':'Claude')+' wins.'):({stalemate:'Draw by stalemate.',insufficient:'Draw: not enough material.',fifty:'Draw by the 50-move rule.',repetition:'Draw by repetition.'}[over.result])}
+ else if(busy)st='Claude is thinking...';else if(MP.on&&s.t!==human)st=(Chess.inCheck(s)?'Check! ':'')+'Waiting for your friend...';else st=(Chess.inCheck(s)?'Check! ':'')+'Your move.';
  $('status').textContent=st;
  runAnim();
 }
@@ -653,8 +658,9 @@ function click(i){
 function askPromo(ms){const box=$('pbox');box.replaceChildren();
  for(const m of ms){const bt=document.createElement('button');bt.textContent=GL[m.p.toUpperCase()];bt.setAttribute('aria-label','Promote to '+m.p);bt.onclick=()=>{$('promo').classList.remove('on');play(m)};box.append(bt)}
  $('promo').classList.add('on')}
-async function play(m){
+async function play(m,remote){
  const before=s,my=tok;
+ if(MP.on&&!remote&&MP.conn&&MP.conn.open)MP.conn.send({t:'move',uci:Chess.uci(m)});
  const sn=Chess.san(s,m);s=Chess.make(s,m);hist.push({san:sn,uci:Chess.uci(m)});lastMv=m;sel=-1;targets=[];
  const k=Chess.key(s);reps[k]=(reps[k]||0)+1;
  const st=Chess.status(s,reps[k]);if(st.over)over=st;
@@ -667,7 +673,7 @@ async function play(m){
  let info=null;
  if(FX.cut){info=classify(before,m,s,st);if(info&&info.style!=='mate'&&hist.length-lastSceneAt<(FX.freq==='all'?2:3))info=null}
  if(info){lastSceneAt=hist.length;inScene=true;render();await sleep(620);if(my!==tok)return;await scene(info);inScene=false;if(my!==tok)return;render()}
- if(!over&&s.t!==human)claudeMove();
+ if(!over&&s.t!==human&&!MP.on)claudeMove();
 }
 
 /* ---- stockfish worker (strength-limited) ---- */
@@ -733,7 +739,7 @@ async function claudeMove(){
  $('say').textContent=say||'Your move.';
  busy=false;play(chosen);
 }
-$('new').onclick=()=>{auInit();newGame()};
+$('new').onclick=()=>{auInit();if(MP.on&&MP.conn&&MP.conn.open){MP.conn.send({t:'new'});mpRematch();return}newGame()};
 $('pw').onclick=()=>{human='w';$('pw').setAttribute('aria-pressed','true');$('pb').setAttribute('aria-pressed','false');newGame()};
 $('pb').onclick=()=>{human='b';$('pb').setAttribute('aria-pressed','true');$('pw').setAttribute('aria-pressed','false');newGame()};
 $('lvl').onchange=e=>{lvl=e.target.value;$('engnote').textContent=''};
@@ -789,6 +795,52 @@ $('csGo').onclick=()=>{const id=ytId($('csUrl').value);if(!id){$('songNote').tex
  $('songNote').textContent='Cutscenes will play this YouTube song from the "drop at" second. Tap play once on the small player, then pause it, so your phone allows sound. Timing can be a little off.'};
 const _clr=$('songClear').onclick;
 $('songClear').onclick=()=>{_clr&&_clr();CS.on=false;CS.fr=null;$('csBox').style.display='none';$('csBox').innerHTML=''};
+
+/* ---- play a friend (peer to peer, short code) ---- */
+const MP={on:false,peer:null,conn:null,q:[],host:false};
+const _q=new URLSearchParams(location.search);
+function mpOpts(){const o={config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}]}};
+ if(_q.get('peerhost')){o.host=_q.get('peerhost');o.port=+_q.get('peerport')||9000;o.path='/';o.secure=false}return o}
+function mpNote(x){$('mpNote').textContent=x}
+function mpGen(){const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<5;i++)c+=A[Math.floor(Math.random()*A.length)];return c}
+function mpReset(){try{MP.conn&&MP.conn.close()}catch(e){}try{MP.peer&&MP.peer.destroy()}catch(e){}MP.on=false;MP.peer=null;MP.conn=null;MP.q.length=0}
+function mpUi(inRoom){$('mpLeave').style.display=inRoom?'':'none';$('mpCreate').disabled=inRoom;$('mpJoin').disabled=inRoom;$('mpCode').disabled=inRoom;$('pw').disabled=inRoom;$('pb').disabled=inRoom;$('lvl').disabled=inRoom}
+function mpRematch(){human=human==='w'?'b':'w';$('pw').setAttribute('aria-pressed',human==='w');$('pb').setAttribute('aria-pressed',human==='b');newGame();mpNote('New game. You are '+(human==='w'?'White':'Black')+'.')}
+function mpWire(conn){
+ MP.conn=conn;
+ conn.on('open',()=>{MP.on=true;mpUi(true);
+  if(MP.host){human='w';$('pw').setAttribute('aria-pressed','true');$('pb').setAttribute('aria-pressed','false');conn.send({t:'hello',color:'b'});newGame();mpNote('Friend joined! You are White. Your move.')}});
+ conn.on('data',d=>{if(!d||typeof d!=='object')return;
+  if(d.t==='hello'){human=d.color==='b'?'b':'w';$('pw').setAttribute('aria-pressed',human==='w');$('pb').setAttribute('aria-pressed',human==='b');MP.on=true;mpUi(true);newGame();mpNote('Connected! You are '+(human==='w'?'White':'Black')+'.')}
+  else if(d.t==='move'&&typeof d.uci==='string'){MP.q.push(d.uci)}
+  else if(d.t==='new'){mpRematch()}});
+ conn.on('close',()=>{if(MP.on){mpNote('Your friend left the game.');MP.on=false;mpUi(false);MP.conn=null;try{MP.peer&&MP.peer.destroy()}catch(e){}MP.peer=null;render()}});
+ conn.on('error',()=>{mpNote('Connection problem.')});
+}
+setInterval(()=>{if(!MP.on||!MP.q.length||inScene||over||s.t===human)return;const u=MP.q.shift();const m=Chess.findUci(s,u);if(m)play(m,true)},150);
+function mpCreate(tries){
+ if(typeof Peer==='undefined'){mpNote('Could not load the connection library.');return}
+ mpReset();const code=mpGen();MP.host=true;
+ let p;try{p=new Peer('cvc-'+code,mpOpts())}catch(e){mpNote('Could not start a room.');return}
+ MP.peer=p;mpNote('Creating room...');
+ p.on('open',()=>{mpNote('Room ready. Your code: '+code+'. Send it to your friend and wait.');$('mpCode').value=code;mpUi(true);$('mpJoin').disabled=true});
+ p.on('connection',c=>{if(MP.conn&&MP.conn.open){c.close();return}mpWire(c)});
+ p.on('error',e=>{if(e&&e.type==='unavailable-id'&&(tries||0)<4){mpCreate((tries||0)+1)}else{mpNote('Could not create the room ('+(e&&e.type||'error')+'). Check your connection and try again.');mpUi(false)}});
+ p.on('disconnected',()=>{try{p.reconnect()}catch(e){}});
+}
+function mpJoin(){
+ const code=($('mpCode').value||'').trim().toUpperCase();
+ if(code.length!==5){mpNote('Type the 5-character code your friend sent.');return}
+ if(typeof Peer==='undefined'){mpNote('Could not load the connection library.');return}
+ mpReset();MP.host=false;let p;try{p=new Peer(mpOpts())}catch(e){mpNote('Could not connect.');return}
+ MP.peer=p;mpNote('Connecting...');mpUi(true);$('mpJoin').disabled=true;
+ const to=setTimeout(()=>{if(!MP.on){mpNote('No answer. Check the code, or ask your friend to create the room again.');mpReset();mpUi(false)}},15000);
+ p.on('open',()=>{const c=p.connect('cvc-'+code,{reliable:true});mpWire(c);c.on('open',()=>clearTimeout(to))});
+ p.on('error',e=>{clearTimeout(to);mpNote(e&&e.type==='peer-unavailable'?'No room with that code. Check it and try again.':'Could not connect ('+(e&&e.type||'error')+').');mpReset();mpUi(false)});
+}
+$('mpCreate').onclick=()=>{auInit();mpCreate(0)};
+$('mpJoin').onclick=()=>{auInit();mpJoin()};
+$('mpLeave').onclick=()=>{const was=MP.on;mpReset();mpUi(false);$('mpCode').value='';mpNote('You left the room.');if(was)newGame()};
 window.__wf={auBuild,score,AU,FX};
 (async function boot(){
  try{const C=(typeof claude!=='undefined'&&claude)||window.claude;if(C&&C.use)sample=await C.use('sample')}catch(e){sample=null}
