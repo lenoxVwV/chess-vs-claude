@@ -129,9 +129,10 @@ input[type=checkbox]{accent-color:#a35cff;width:16px;height:16px}
    <div class="opts" style="margin-top:10px"><label for="music">Music</label><select id="music"><option value="phonk" selected>Phonk (original)</option><option value="tekk">Hardtekk (original)</option><option value="classic">Classical themes (public domain)</option><option value="off">Off (sound effects only)</option><option value="off">Off (sound effects only)</option><option value="mix">Random mix</option></select></div>
    <div class="opts" style="margin-top:10px"><label for="cutFreq">Cutscene on</label><select id="cutFreq"><option value="good" selected>Good captures</option><option value="big">Big moves only</option><option value="all">Every capture</option></select></div>
    <div class="opts" style="margin-top:10px"><select id="prevSel"><option value="bishop">Bishop: sniper</option><option value="knight">Knight: cavalry</option><option value="rook">Rook: demolition</option><option value="queen">Queen: execution</option><option value="pawn">Pawn: underdog</option><option value="king">King: royal decree</option><option value="sac">Rook sacrifice</option><option value="promo">Promotion</option><option value="mate">Checkmate</option></select><button id="prev">Preview</button></div>
-   <div class="opts" style="margin-top:10px"><label class="tg">Your own song <input type="file" id="song" accept="audio/*" style="max-width:150px"></label><label class="tg">drop at <input id="dropAt" type="number" min="0" step="0.5" value="0" style="width:60px;background:#150f33;color:inherit;border:1px solid var(--line);border-radius:6px;padding:3px"> s</label><button id="songClear">Clear</button></div>
+   <div class="opts" style="margin-top:10px"><label class="tg">Your own song <input type="file" id="song" accept="audio/*" style="max-width:150px"></label><label class="tg">YouTube link <input id="csUrl" placeholder="for cutscenes" style="width:130px;background:#150f33;color:inherit;border:1px solid var(--line);border-radius:6px;padding:3px"></label><button id="csGo">Use</button><label class="tg">drop at <input id="dropAt" type="number" min="0" step="0.5" value="0" style="width:60px;background:#150f33;color:inherit;border:1px solid var(--line);border-radius:6px;padding:3px"> s</label><button id="songClear">Clear</button></div>
   <div class="opts" style="margin-top:8px"><label class="tg">Background music <input type="file" id="bgFile" accept="audio/*" style="max-width:150px"></label><label class="tg">vol <input id="bgVol" type="range" min="0" max="100" value="35" style="width:80px"></label><button id="bgPlay">Play</button><button id="bgClear">Clear</button></div>
   <div class="opts" style="margin-top:8px"><label class="tg">YouTube link <input id="ytUrl" placeholder="paste a YouTube link" style="width:180px;background:#150f33;color:inherit;border:1px solid var(--line);border-radius:6px;padding:4px"></label><button id="ytGo">Play</button><button id="ytStop">Stop</button></div>
+  <div id="csBox" style="display:none;margin-top:8px"></div>
   <div id="ytBox" style="display:none;margin-top:8px"></div>
    <p class="note" id="songNote" style="margin-top:8px">Tip: to hear a YouTube song, open YouTube in another tab, play it, then switch back here. Set Music to Off so the game does not play over it. Music is an original phonk-style loop made in your browser. You can load your own song instead; it plays only on your device and is not uploaded.</p>
   </div>
@@ -535,7 +536,7 @@ function scene(info){bgPause();
   root.style.setProperty('--sc',mate?'#ff2b4a':st==='sac'?'#ff7a1a':st==='queen'||st==='king'||st==='promo'?'#ffd166':mc);root.className='on'+(mate?' mate':'');
   const ttl=$('ttl'),sub=$('sub'),fl=$('flash');ttl.textContent=info.title;ttl.dataset.t=info.title;sub.textContent=info.sub;ttl.getAnimations().forEach(a=>a.cancel());sub.getAnimations().forEach(a=>a.cancel());ttl.style.opacity=0;sub.style.opacity=0;
   const timers=[],anims=[];let raf=0,done=false;const at=(ms,fn)=>timers.push(setTimeout(fn,ms));
-  let beat=BEAT,bstart=pre;$('songlbl').textContent='';if(FX.sound&&FX.music==='off'){}else if(FX.sound){const ac=auInit();if(ac){try{const r=score(st,pre);beat=r.beat;bstart=r.start;if(r.label)$('songlbl').textContent='\u266A '+r.label+' \u00B7 public-domain theme, synthesized here'}catch(e){}}}
+  let beat=BEAT,bstart=pre;$('songlbl').textContent='';if(FX.sound&&CS.on){csStart(pre)}else if(FX.sound&&FX.music==='off'){}else if(FX.sound){const ac=auInit();if(ac){try{const r=score(st,pre);beat=r.beat;bstart=r.start;if(r.label)$('songlbl').textContent='\u266A '+r.label+' \u00B7 public-domain theme, synthesized here'}catch(e){}}}
   if(st==='sac')at(Math.max(0,pre*1000-300),()=>speak('I sacrifice the rook!'));
   const dpr=Math.min(devicePixelRatio||1,1.5),W=cv.width=Math.floor(innerWidth*dpr),H=cv.height=Math.floor(innerHeight*dpr),u=Math.min(W,H)/100,cx=W/2,cy=H*.49;
   const S={D:pre*1000,parts:[],cam:0,ts:1,hit:0,mc,vc,vi:info.victim||(info.side==='w'?'p':'P'),pi:info.piece,pulse:0};
@@ -551,7 +552,7 @@ function scene(info){bgPause();
    ttl.animate([{transform:'scale(3.4)',opacity:0,filter:'blur(16px)'},{transform:'scale(1)',opacity:1,filter:'blur(0)'}],{duration:260,delay:st==='bishop'?420:0,easing:'cubic-bezier(.1,.9,.2,1)',fill:'both'});
    sub.animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'translateY(0)'}],{duration:350,delay:(st==='bishop'?420:0)+200,fill:'both'})});
   for(let k=0;k<14;k++)at(bstart*1000+k*beat*1000,()=>{S.pulse=1});
-  const finish=()=>{if(done)return;done=true;timers.forEach(clearTimeout);cancelAnimationFrame(raf);stopMusic();bgResume();try{speechSynthesis.cancel()}catch(e){}
+  const finish=()=>{if(done)return;done=true;timers.forEach(clearTimeout);cancelAnimationFrame(raf);stopMusic();csStop();bgResume();try{speechSynthesis.cancel()}catch(e){}
    root.animate([{opacity:1},{opacity:0}],{duration:240}).onfinish=()=>{root.className='';res()}};
   root.onclick=finish;at(dur,finish)})}
 
@@ -776,6 +777,18 @@ $('ytGo').onclick=()=>{const id=ytId($('ytUrl').value);if(!id){$('songNote').tex
  FX.music='off';$('music').value='off';
  $('songNote').textContent='YouTube song is playing and the built-in music is off. If it is silent, tap play on the small player. Some videos block embedding.'};
 $('ytStop').onclick=()=>{$('ytBox').style.display='none';$('ytBox').innerHTML='';yt=null;FX.music='phonk';$('music').value='phonk'};
+
+const CS={on:false,fr:null};
+function csCmd(f,a){try{CS.fr&&CS.fr.contentWindow.postMessage(JSON.stringify({event:'command',func:f,args:a===undefined?'':a}),'*')}catch(e){}}
+function csStart(pre){const d=Math.max(0,(+$('dropAt').value||0)-pre);csCmd('setVolume',[100]);csCmd('seekTo',[d,true]);csCmd('playVideo')}
+function csStop(){if(CS.on)csCmd('pauseVideo')}
+$('csGo').onclick=()=>{const id=ytId($('csUrl').value);if(!id){$('songNote').textContent='That does not look like a YouTube link.';return}
+ const box=$('csBox');box.style.display='block';box.innerHTML='';
+ const f=document.createElement('iframe');f.width='260';f.height='146';f.style.cssText='border:0;border-radius:8px;max-width:100%';f.allow='autoplay; encrypted-media';f.setAttribute('playsinline','');
+ f.src='https://www.youtube.com/embed/'+id+'?enablejsapi=1&playsinline=1&rel=0';box.appendChild(f);CS.fr=f;CS.on=true;
+ $('songNote').textContent='Cutscenes will play this YouTube song from the "drop at" second. Tap play once on the small player, then pause it, so your phone allows sound. Timing can be a little off.'};
+const _clr=$('songClear').onclick;
+$('songClear').onclick=()=>{_clr&&_clr();CS.on=false;CS.fr=null;$('csBox').style.display='none';$('csBox').innerHTML=''};
 window.__wf={auBuild,score,AU,FX};
 (async function boot(){
  try{const C=(typeof claude!=='undefined'&&claude)||window.claude;if(C&&C.use)sample=await C.use('sample')}catch(e){sample=null}
